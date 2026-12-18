@@ -59,6 +59,8 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:po
 .hintbox{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink)}
 .hintbox b{color:var(--accent)}
 .note{font-size:13px;color:var(--muted);margin:14px 0 0}
+a{color:var(--accent)}
+a:hover{opacity:.8}
 
 /* прогресс */
 .topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:10px 0 12px;margin:-10px 0 18px;border-bottom:1px solid transparent}
@@ -1297,6 +1299,7 @@ function startScreen() {
       <p class="note">15 вопросов с итогового теста — дословно из файлов 2024 и 2025 годов.
       Остальные составлены по всем слайдам лекций 2.1, 2.3, 2.4, 2.5 и 3.1, чтобы вопрос на тесте
       мог звучать иначе, а ответ оставался верным.</p>
+      <p class="note"><a href="test-2024/">Отдельный тест 2024 года — все 20 вопросов →</a></p>
     </div>
 
     <footer>Источники вопросов: Тест3_2024.pdf, Тест3_2025.pdf (банк вопросов edu.susu.ru).

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="БЖД 2024">
+<meta name="theme-color" content="#1f6b45">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<title>БЖД · Тест 2024 (20 вопросов)</title>
+<style>
+:root{
+  --bg:#f4f5f2; --card:#ffffff; --ink:#151a17; --muted:#68716b; --line:#e0e3dc;
+  --accent:#1f6b45; --accent-soft:#e8f2ec; --bad:#b3261e; --bad-soft:#fbeceb;
+  --warn:#8a5a00; --warn-soft:#fdf3dd; --shadow:0 1px 2px rgba(20,30,20,.05),0 8px 24px rgba(20,30,20,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121513; --card:#1a1e1b; --ink:#e8ece7; --muted:#98a29a; --line:#2c332e;
+    --accent:#57b98a; --accent-soft:#1e2f26; --bad:#ef7a72; --bad-soft:#341f1e;
+    --warn:#e0b060; --warn-soft:#332a17; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:820px;margin:0 auto;padding:26px 18px 70px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.4px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 22px}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 22px}
+.stack>*+*{margin-top:14px}
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;font-weight:600;padding:13px 18px;border-radius:12px;cursor:pointer;
+  transition:transform .06s ease,border-color .15s ease,background .15s ease;
+}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.small{padding:8px 12px;font-size:13.5px;border-radius:10px;font-weight:600}
+.btn.wide{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.btn .count{color:var(--muted);font-weight:600;font-size:13.5px}
+.btn .sm{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:2px}
+.btn.primary .sm,.btn.primary .count{color:rgba(255,255,255,.75)}
+
+/* старт */
+.modes{display:grid;gap:12px}
+.rowline{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.hintbox{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink)}
+.hintbox b{color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+
+/* прогресс */
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:10px 0 12px;margin:-10px 0 18px;border-bottom:1px solid transparent}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 6px;border-radius:8px}
+.linkbtn:hover{color:var(--bad);background:var(--bad-soft)}
+.linkbtn.armed{color:#fff;background:var(--bad)}
+
+/* вопрос */
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:12px}
+.qtext{font-size:20px;line-height:1.35;font-weight:700;margin:0 0 6px;letter-spacing:-.2px}
+.qhint{font-size:13px;color:var(--muted);margin:0 0 16px}
+.opts{display:grid;gap:9px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1.5px solid var(--line);
+  border-radius:12px;cursor:pointer;background:var(--card);transition:border-color .12s ease,background .12s ease;
+  font-size:15.5px;line-height:1.45;user-select:none;
+}
+.opt:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.opt .box{
+  flex:0 0 auto;width:20px;height:20px;margin-top:2px;border:1.5px solid var(--line);background:var(--bg);
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:transparent;
+}
+.opt .box.r{border-radius:50%}
+.opt .box.s{border-radius:6px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .box{border-color:var(--accent);background:var(--accent);color:#fff}
+.opt.right{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right .box{border-color:var(--accent);background:var(--accent);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .box{border-color:var(--bad);background:var(--bad);color:#fff}
+.opt.locked{cursor:default}
+.answerbox{margin-top:14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--card);font-size:14.5px}
+.answerbox .t{font-weight:800;color:var(--accent);margin-bottom:6px}
+.answerbox .why{color:var(--muted);font-size:13.5px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.answerbox .nowork{font-size:12.5px;color:var(--warn);margin-top:6px;font-weight:600}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}
+.actions .right{display:flex;gap:8px;flex-wrap:wrap}
+.kbd{font-size:12px;color:var(--muted)}
+kbd{font:inherit;font-size:11px;padding:2px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg);color:var(--muted)}
+
+/* отчёт */
+.score{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:104px;height:104px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.score .txt h2{margin:0 0 4px;font-size:22px}
+.score .txt p{margin:0;color:var(--muted);font-size:14px}
+.verdict{font-weight:700}
+.verdict.good{color:var(--accent)}
+.verdict.mid{color:var(--warn)}
+.verdict.bad{color:var(--bad)}
+.breakdown{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.breakdown b{font-variant-numeric:tabular-nums}
+.rep{margin-top:22px;display:grid;gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;background:var(--card)}
+.item.ok{border-left:4px solid var(--accent)}
+.item.bad{border-left:4px solid var(--bad)}
+.item.skip{border-left:4px solid var(--line);opacity:.75}
+.item .h{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap}
+.item .num{font-size:12.5px;font-weight:700;color:var(--muted)}
+.item .qt{font-weight:650;font-size:15.5px;line-height:1.4;margin:0 0 10px}
+.item ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14.5px}
+.item li{display:flex;gap:9px;line-height:1.4}
+.item li .m{flex:0 0 16px;font-weight:800}
+.item li.good{color:var(--accent)}
+.item li.bad{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.item li.miss{color:var(--muted)}
+.item .why{margin:10px 0 0;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:9px}
+.chip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.out{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.filter{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.filter .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+footer{margin-top:26px;font-size:12.5px;color:var(--muted)}
+
+/* банк вопросов */
+.search{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.search:focus{outline:none;border-color:var(--accent)}
+.banklist{margin-top:16px;display:grid;gap:10px}
+.bq{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:var(--card)}
+.bq .top{display:flex;gap:10px;justify-content:space-between;align-items:baseline;margin-bottom:6px;flex-wrap:wrap}
+.bq .q{font-weight:650;font-size:15.5px;margin:0 0 9px;line-height:1.4}
+.bq ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14.5px}
+.bq li{display:flex;gap:9px;line-height:1.4}
+.bq li .m{flex:0 0 16px;font-weight:800;color:var(--line)}
+.bq li.ok{color:var(--accent);font-weight:650}
+.bq li.ok .m{color:var(--accent)}
+.bq .why{margin:9px 0 0;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.empty{color:var(--muted);font-size:14px;padding:18px 2px}
+@media (max-width:520px){
+  .wrap{padding:18px 14px 60px}
+  h1{font-size:22px}
+  .qtext{font-size:18px}
+  .card{padding:18px 15px}
+  .actions{flex-direction:column-reverse;align-items:stretch}
+  .actions .right{display:grid}
+  .kbd{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* Все 20 вопросов теста 2024 года, дословно из Тест3_2024.pdf */
+const QUESTIONS = [
+{id:'2024-1', src:'2024', n:1, lec:'2.1', multi:true,
+ q:'С учетом каких параметров нормируется микроклимат?',
+ opts:['интенсивности энергозатрат работающих','периодов года','пола работника','типа помещения','возраста работника'],
+ correct:[0,1],
+ note:'Микроклимат нормируется с учётом интенсивности энергозатрат (категории работ) и периода года. Пол, возраст и тип помещения не учитываются.'},
+
+{id:'2024-2', src:'2024', n:2, lec:'2.4', multi:false,
+ q:'Звукоизолирующими материалами являются:',
+ opts:['плотные твердые материалы.','пористые и рыхлые волокнистые материалах','поролон','специальная краска'],
+ correct:[0],
+ note:'Звукоизоляция — отражение звука плотным ограждением. Пористые и рыхлые волокнистые материалы работают как звукопоглотители.'},
+
+{id:'2024-3', src:'2024', n:3, lec:'2.2', multi:true,
+ q:'Укажите достоинства естественной вентиляции',
+ opts:['дешевизна','возможность устройства местных отсосов','возможность равномерной работы круглый год','надежность','простота монтажа'],
+ correct:[0,3,4],
+ note:'Естественная вентиляция дешева, надёжна и проста в монтаже. Местные отсосы она дать не может и не работает равномерно круглый год — зависит от погоды.'},
+
+{id:'2024-4', src:'2024', n:4, lec:'2.5', multi:false,
+ q:'В чем проявляется электролитическое действие электрического тока?',
+ opts:['проявляется в разложении и возбуждении живых тканей организма, а также в нарушении внутренних биоэлектрических процессов, вплоть до смертельного исхода',
+       'выражается в разложении органических жидкостей (включая кровь), вызывая значительные нарушения их физико-химического состава',
+       'проявляется в ожогах отдельных участков тела'],
+ correct:[1],
+ note:'Электролитическое — разложение органических жидкостей, включая кровь. Ожоги — термическое действие, разложение и возбуждение тканей — биологическое.'},
+
+{id:'2024-5', src:'2024', n:5, lec:'вне', multi:false,
+ q:'Какой из указанных принципов обеспечения безопасности относится к группе ориентирующих принципов?',
+ opts:['принцип защиты временем','принцип ответственности','принцип защиты расстоянием','принцип гуманизации деятельности'],
+ correct:[3],
+ note:'Ориентирующие принципы задают направление решения (гуманизации, системности, деструкции, ликвидации и снижения опасности). Защита временем и расстоянием — технические принципы.'},
+
+{id:'2024-6', src:'2024', n:6, lec:'вне', multi:false,
+ q:'В чем заключается суть метода обеспечения безопасности А?:',
+ opts:['состоит в нормализации ноксосферы путем исключения опасностей',
+       'содержит гамму приемов, направленных на адаптацию человека к соответствующей среде и повышение его защищенности',
+       'состоит в пространственном и (или) временном разделении гомосферы и ноксосферы'],
+ correct:[2],
+ note:'Метод А — разделение гомосферы и ноксосферы в пространстве или во времени. Нормализация ноксосферы — метод Б, адаптация человека — метод В.'},
+
+{id:'2024-7', src:'2024', n:7, lec:'2.5', multi:false,
+ q:'Сухие руки увлажнили сильно подсоленной водой, сопротивление тела человека, измеренное по пути «нога – нога»:',
+ opts:['увеличилось на 50%','уменьшилось на 30%','увеличилось на 30%','осталось неизменным','уменьшилось на 50%'],
+ correct:[4],
+ note:'В лекции: после увлажнения рук 1 % раствором NaCl сопротивление уменьшается в 2–2,5 раза, то есть на 50–60 % — из вариантов это «уменьшилось на 50 %». В банке вопросов этот ключ помечен как неверный, хотя он прямо следует из лекции.'},
+
+{id:'2024-8', src:'2024', n:8, lec:'вне', multi:false,
+ q:'Может ли человек получить профессиональное заболевание при работе в условиях труда 2 класса?',
+ opts:['да, при условии, что стаж работы составит 10 лет','нет','да','да, но только работник пенсионного возраста'],
+ correct:[1],
+ note:'2 класс — допустимые условия труда: профзаболеваний не вызывают, хотя работоспособность может снижаться.'},
+
+{id:'2024-9', src:'2024', n:9, lec:'вне', multi:false,
+ q:'Что такое потенциальная опасность?',
+ opts:['факт воздействия реальной опасности на человека и (или) среду обитания, приведший к потере здоровья или к летальному исходу человека, к материальным потерям',
+       'конкретная угроза воздействия на человека, она координирована в пространстве и во времени',
+       'угроза общего характера, не связанная с пространством и временем воздействия.'],
+ correct:[2],
+ note:'Потенциальная опасность — угроза общего характера, вне пространства и времени. Конкретная угроза — реальная опасность, свершившийся факт — происшествие.'},
+
+{id:'2024-10', src:'2024', n:10, lec:'2.1', multi:false,
+ q:'Что понимается под интенсивностью теплового облучения?',
+ opts:['мощность лучистого потока в единицу времени',
+       'мощность лучистого потока, приходящегося на единицу облучаемой площади',
+       'яркость лучистого потока, приходящегося на единицу облучаемой площади',
+       'сила лучистого потока, приходящегося на единицу облучаемой площади'],
+ correct:[1],
+ note:'Интенсивность теплового облучения — мощность лучистого потока на единицу облучаемой площади, Вт/м².'},
+
+{id:'2024-11', src:'2024', n:11, lec:'правовой', multi:false,
+ q:'Имеет ли право работодатель заставить работника приобретать средства индивидуальной защиты за свой счет?',
+ opts:['нет','только в определенных установленных законом случаях','да'],
+ correct:[0],
+ note:'СИЗ выдаются работодателем бесплатно за его счёт — работник их не покупает.'},
+
+{id:'2024-12', src:'2024', n:12, lec:'2.4', multi:false,
+ q:'Укажите нормативный эквивалентный уровень звука на рабочих местах',
+ opts:['80 дБС','80 дБА','ПС-75','75 дБ','85 дБ'],
+ correct:[1],
+ note:'Нормативный эквивалентный уровень звука — 80 дБА. 137 дБС — пиковый уровень, 110 и 125 дБА — максимальные.'},
+
+{id:'2024-13', src:'2024', n:13, lec:'2.3', multi:false,
+ q:'Защитный угол светильника характеризует:',
+ opts:['перераспределение светового потока','светопропускание светильника',
+       'степень защиты глаз работающих от чрезмерной яркости источника света','КПД светильника'],
+ correct:[2],
+ note:'Защитный угол — степень защиты глаз от слепящей яркости источника. Перераспределение потока задаёт класс светильника, КПД — отношение потока светильника к потоку источника.'},
+
+{id:'2024-14', src:'2024', n:14, lec:'3.1', multi:true,
+ q:'Отметьте виды огнетушителей по виду огнетушащих веществ',
+ opts:['порошковые','перезаряжаемые','водные','переносные','передвижные','комбинированные','газовые'],
+ correct:[0,2,5,6],
+ note:'По виду ОТВ: водные, воздушно-эмульсионные, воздушно-пенные, порошковые, газовые, комбинированные. Переносные и передвижные — по способу доставки, перезаряжаемые — по способу восстановления ресурса.'},
+
+{id:'2024-15', src:'2024', n:15, lec:'3.1', multi:false,
+ q:'Что такое пожар?',
+ opts:['это физико-химическое превращение веществ, сопровождающееся интенсивным выделением теплоты и ярким свечением.',
+       'быстрое химическое превращение среды, сопровождающееся выделением энергии и образованием сжатых газов.',
+       'неконтролируемое горение, причиняющее материальный ущерб, вред жизни и здоровью граждан, интересам общества и государства.'],
+ correct:[2],
+ note:'Пожар — неконтролируемое горение. Первое определение — горение, второе — взрыв.'},
+
+{id:'2024-16', src:'2024', n:16, lec:'вне', multi:true,
+ q:'При установлении каких классов условий труда на рабочих местах работодатель обязан проводить мероприятия по улучшению условий труда?',
+ opts:['4','1','2','3.3','3.2','3.1','3.4'],
+ correct:[3,4,5,6],
+ note:'Мероприятия обязательны при вредных условиях 3.1–3.4 и опасных 4. Классы 1 и 2 — оптимальные и допустимые, улучшать там нечего.'},
+
+{id:'2024-17', src:'2024', n:17, lec:'вне', multi:false,
+ q:'Что такое риск?',
+ opts:['свойство человека нарушать требования безопасности','субъективная характеристика объекта опасности',
+       'частота возникновения опасности','количество дней нетрудоспособности за определенный период времени'],
+ correct:[2],
+ note:'Риск — количественная мера опасности, частота её возникновения.'},
+
+{id:'2024-18', src:'2024', n:18, lec:'2.2', multi:false,
+ q:'В чем проявляется антагонистическое действие вредных веществ?',
+ opts:['нет правильного ответа','суммарный эффект смеси равен сумме эффектов действующих компонентов',
+       'компоненты смеси оказывают действие на разные системы организма',
+       'одно вещество ослабляет действие другого','одно вещество усиливает действие другого'],
+ correct:[3],
+ note:'Антагонизм — одно вещество ослабляет другое. Суммация — эффект равен сумме эффектов, синергизм — усиление.'},
+
+{id:'2024-19', src:'2024', n:19, lec:'3.1', multi:true,
+ q:'Укажите первичные факторы пожара',
+ opts:['пониженная концентрация кислорода',
+       'вынос высокого напряжения на токопроводящие части технологических установок, оборудования, агрегатов, изделий и иного имущества',
+       'осколки, части разрушившихся зданий, транспортных средств, оборудования',
+       'воздействие огнетушащих веществ','тепловой поток','пламя и искры'],
+ correct:[0,4,5],
+ note:'Первичные: пламя и искры, тепловой поток, повышенная температура, токсичные продукты горения, пониженная концентрация кислорода, снижение видимости в дыму. Осколки, вынос напряжения и огнетушащие вещества — вторичные.'},
+
+{id:'2024-20', src:'2024', n:20, lec:'2.2', multi:true,
+ q:'Укажите виды вентиляции по зоне обслуживания',
+ opts:['вытяжная','общеобменная','комбинированная','приточно-вытяжная','местная','искусственная','приточная','естественная'],
+ correct:[1,4],
+ note:'По зоне обслуживания вентиляция бывает местная и общеобменная. Приточная и вытяжная — по направлению потока, естественная и искусственная — по побудителю.'}
+];
+
+
+const LEC_LABEL = {
+  '2.1':'Лекция 2.1 · Микроклимат',
+  '2.3':'Лекция 2.3 · Освещение',
+  '2.4':'Лекция 2.4 · Шум',
+  '2.5':'Лекция 2.5 · Электробезопасность',
+  '3.1':'Лекция 3.1 · Пожарная безопасность',
+  '2.2':'Тема 2.2 · вне подборки',
+  'вне':'Вне лекций 2.1–3.1',
+  'правовой':'Правовой вопрос'
+};
+const IN_SCOPE = ['2.1','2.3','2.4','2.5','3.1'];
+const isIn = q => IN_SCOPE.indexOf(q.lec) !== -1;
+const CORE = QUESTIONS.slice();
+const GEN = [];
+const BANK = QUESTIONS.slice();
+const label = q => q.src ? ('тест ' + q.src + ' · вопрос ' + q.n) : ('по лекции ' + q.lec);
+
+const app = document.getElementById('app');
+let S = null;
+let repFilter = 'all';
+let bankLec = 'all';
+let bankQuery = '';
+
+/* ---------- утилиты ---------- */
+const shuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const eqSet = (a, b) => a.length === b.length && a.slice().sort().join(',') === b.slice().sort().join(',');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+const hintText = q => q.multi ? 'Отметьте все верные варианты' : 'Один верный вариант';
+const chipFor = q => '<span class="chip">тест 2024</span>';
+
+/* ---------- старт ---------- */
+function startScreen() {
+  S = null;
+  app.innerHTML = `
+    <p class="kicker">Безопасность жизнедеятельности · ЮУрГУ</p>
+    <h1>Тест 2024 года</h1>
+    <p class="sub">Все 20 вопросов из файла Тест3_2024.pdf — в том числе по теме 2.2
+    и вводным темам. Формулировки вопросов и вариантов не изменены, порядок случайный.</p>
+
+    <div class="card stack">
+      <div class="modes">
+        <button class="btn primary wide" data-act="start" data-mode="all">
+          <span>Начать тест</span><span class="count">${BANK.length} вопросов</span>
+        </button>
+        <button class="btn wide" data-act="bank">
+          <span>Банк вопросов<span class="sm">— все 20 с ответами, без теста</span></span>
+          <span class="count">${BANK.length}</span>
+        </button>
+      </div>
+      <label class="rowline"><input type="checkbox" id="shuf" checked> перемешивать варианты ответов</label>
+      <div class="hintbox">
+        <b>Во время теста можно:</b> посмотреть правильный ответ (вопрос тогда не зачтётся)
+        и завершить тест в любой момент — результат будет по отвеченным вопросам.
+      </div>
+      <p class="note">Полная версия курса — <a href="../">в основном тренажёре</a>:
+      15 вопросов с итоговых тестов и 129 вопросов по всем лекциям 2.1–3.1.</p>
+    </div>
+
+    <footer>Источник вопросов и вариантов: Тест3_2024.pdf (банк вопросов edu.susu.ru).</footer>`;
+}
+
+/* ---------- запуск теста ---------- */
+function begin(mode, shuffleOpts) {
+  const pool = mode === 'core' ? CORE.slice()
+             : mode === 'gen'  ? GEN.slice()
+             : BANK.slice();
+  const items = shuffle(pool).map(q => ({
+    q,
+    order: shuffleOpts ? shuffle(q.opts.map((_, i) => i)) : q.opts.map((_, i) => i)
+  }));
+  S = { items, i: 0, answers: {}, hints: {}, mode };
+  repFilter = 'all';
+  renderQuiz();
+}
+
+/* ---------- вопрос ---------- */
+function renderQuiz() {
+  const it = S.items[S.i];
+  const q = it.q;
+  const sel = S.answers[q.id] || [];
+  const peeked = !!S.hints[q.id];
+  const last = S.i === S.items.length - 1;
+  const answered = Object.keys(S.answers).filter(k => (S.answers[k] || []).length).length;
+  const canNext = sel.length > 0 || peeked;
+
+  app.innerHTML = `
+    <div class="topbar">
+      <div class="meta">
+        <span>Вопрос ${S.i + 1} из ${S.items.length} · ${pct(S.i, S.items.length)} %</span>
+        <button class="linkbtn ${S.armFinish ? 'armed' : ''}" data-act="finish">${S.armFinish ? 'Точно завершить?' : 'Завершить тест'}</button>
+      </div>
+      <div class="bar"><i style="width:${pct(S.i, S.items.length)}%"></i></div>
+    </div>
+
+    <div class="card">
+      <span class="tag">${LEC_LABEL[q.lec] || q.lec}</span>
+      <p class="qtext">${esc(q.q)}</p>
+      <p class="qhint">${hintText(q)} · ${label(q)}</p>
+
+      <div class="opts">
+        ${it.order.map(oi => {
+          const isC = q.correct.indexOf(oi) !== -1;
+          const isSel = sel.indexOf(oi) !== -1;
+          let cls = 'opt';
+          if (peeked) {
+            cls += ' locked';
+            if (isC) cls += ' right';
+            else if (isSel) cls += ' wrong';
+          } else if (isSel) cls += ' sel';
+          return `<div class="${cls}" ${peeked ? '' : `data-opt="${oi}"`}>
+            <span class="box ${q.multi ? 's' : 'r'}">${q.multi ? '✓' : '●'}</span>
+            <span>${esc(q.opts[oi])}</span>
+          </div>`;
+        }).join('')}
+      </div>
+
+      ${peeked ? `
+        <div class="answerbox">
+          <div class="t">Правильный ответ</div>
+          <div>${q.correct.map(ci => esc(q.opts[ci])).join('<br>')}</div>
+          <div class="why">${esc(q.note)}</div>
+          <div class="nowork">Вопрос не зачтётся: вы смотрели правильный ответ.</div>
+        </div>` : ''}
+
+      <div class="actions">
+        <span class="kbd">Отвечено: ${answered} из ${S.items.length}</span>
+        <span class="right">
+          ${peeked ? '' : '<button class="btn" data-act="peek">Показать ответ</button>'}
+          <button class="btn primary" data-act="next" ${canNext ? '' : 'disabled'}>
+            ${last ? 'Показать результат' : (peeked ? 'Дальше' : 'Ответить')}
+          </button>
+        </span>
+      </div>
+    </div>`;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function choose(oi) {
+  const q = S.items[S.i].q;
+  if (S.hints[q.id]) return;
+  let sel = S.answers[q.id] || [];
+  if (q.multi) sel = sel.indexOf(oi) === -1 ? sel.concat(oi) : sel.filter(x => x !== oi);
+  else sel = [oi];
+  S.answers[q.id] = sel;
+  renderQuiz();
+}
+
+function peek() {
+  const q = S.items[S.i].q;
+  S.hints[q.id] = true;
+  if (!S.answers[q.id]) S.answers[q.id] = [];
+  renderQuiz();
+}
+
+/* ---------- отчёт ---------- */
+function renderReport() {
+  const rows = S.items.map(it => {
+    const q = it.q;
+    const given = S.answers[q.id] || [];
+    const hint = !!S.hints[q.id];
+    return { q, given, hint, attempt: given.length > 0 || hint, ok: !hint && eqSet(given, q.correct) };
+  });
+
+  const total = rows.length;
+  const attempted = rows.filter(r => r.attempt).length;
+  const right = rows.filter(r => r.ok).length;
+  const hinted = rows.filter(r => r.hint).length;
+  const wrong = rows.filter(r => r.attempt && !r.ok && !r.hint).length;
+  const skipped = total - attempted;
+  const pending = total - right;
+  const p = pct(right, attempted);
+  const C = 2 * Math.PI * 44;
+
+  let verdict = ['Можно идти на тест', 'good'];
+  if (p < 90) verdict = ['Хорошо, но есть что подтянуть', 'good'];
+  if (p < 75) verdict = ['Нужно ещё повторить', 'mid'];
+  if (p < 60) verdict = ['Пока слабо — читай разбор', 'bad'];
+  if (!attempted) verdict = ['Ни одного ответа', 'mid'];
+
+  const byLec = {};
+  rows.filter(r => r.attempt).forEach(r => {
+    const k = LEC_LABEL[r.q.lec] || r.q.lec;
+    byLec[k] = byLec[k] || { ok: 0, all: 0 };
+    byLec[k].all++; if (r.ok) byLec[k].ok++;
+  });
+
+  let shown = rows;
+  if (repFilter === 'bad') shown = rows.filter(r => r.attempt && !r.ok);
+  if (repFilter === 'empty') shown = rows.filter(r => !r.attempt);
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="score">
+        <div class="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle cx="52" cy="52" r="44" fill="none" stroke="var(--line)" stroke-width="9"/>
+            <circle cx="52" cy="52" r="44" fill="none" stroke="var(--accent)" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}"/>
+          </svg>
+          <div class="val">${p}%</div>
+        </div>
+        <div class="txt">
+          <h2>${right} из ${attempted} правильно</h2>
+          <p>Пройдено ${attempted} из ${total} · ошибок ${wrong} · смотрел ответ ${hinted} · без ответа ${skipped}</p>
+          <p class="verdict ${verdict[1]}">${verdict[0]}</p>
+        </div>
+      </div>
+
+      ${attempted ? `<div class="breakdown">
+        ${Object.keys(byLec).map(k => `<span>${k}</span><b>${byLec[k].ok} / ${byLec[k].all}</b>`).join('')}
+      </div>` : ''}
+
+      <div class="filter">
+        <button class="btn small ${repFilter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">Все (${total})</button>
+        <button class="btn small ${repFilter === 'bad' ? 'on' : ''}" data-act="filter" data-f="bad">Не зачтено (${wrong + hinted})</button>
+        ${skipped ? `<button class="btn small ${repFilter === 'empty' ? 'on' : ''}" data-act="filter" data-f="empty">Без ответа (${skipped})</button>` : ''}
+      </div>
+    </div>
+
+    <div class="rep">
+      ${shown.map(r => {
+        const q = r.q;
+        const cls = r.ok ? 'ok' : (r.attempt ? 'bad' : 'skip');
+        return `
+        <div class="item ${cls}">
+          <div class="h">
+            <span class="num">${label(q)}</span>
+            ${r.hint ? '<span class="chip bad">смотрел ответ</span>' : (r.attempt ? chipFor(q) : '<span class="chip out">без ответа</span>')}
+          </div>
+          <p class="qt">${esc(q.q)}</p>
+          <ul>
+            ${q.opts.map((o, oi) => {
+              const isC = q.correct.indexOf(oi) !== -1;
+              const isG = r.given.indexOf(oi) !== -1;
+              if (isC && isG) return `<li class="good"><span class="m">✓</span><span>${esc(o)}</span></li>`;
+              if (isC && !isG) return `<li class="miss"><span class="m">○</span><span>${esc(o)} <i>— верный, не отмечен</i></span></li>`;
+              if (!isC && isG) return `<li class="bad"><span class="m">✗</span><span>${esc(o)}</span></li>`;
+              return '';
+            }).join('')}
+            ${!r.attempt ? '<li class="miss"><span class="m">–</span><span>Вопрос не задавался</span></li>' : ''}
+          </ul>
+          <p class="why">${esc(q.note)}</p>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="actions" style="margin-top:22px">
+      <button class="btn" data-act="restart">В начало</button>
+      <span class="right">
+        <button class="btn" data-act="bank">Банк вопросов</button>
+        <button class="btn primary" data-act="again">${wrong + hinted ? 'Повторить неверные (' + pending + ')' : (pending ? 'Продолжить (' + pending + ')' : 'Пройти заново')}</button>
+      </span>
+    </div>
+
+    <footer>Правильные ответы — по ключам банка вопросов и лекциям. Спорный вопрос (сопротивление тела
+    при увлажнении рук) отмечен в разборе отдельно.</footer>`;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/* ---------- банк вопросов ---------- */
+function renderBank() {
+  S = null;
+  app.innerHTML = `
+    <p class="kicker">Безопасность жизнедеятельности · ЮУрГУ</p>
+    <h1>Банк вопросов</h1>
+    <p class="sub">Все ${BANK.length} вопросов с правильными ответами и пояснениями.
+    Здесь можно просто читать и повторять — тест не запускается.</p>
+
+    <div class="card">
+      <input class="search" id="qsearch" placeholder="Поиск по вопросу или вариантам ответа…" value="${esc(bankQuery)}">
+      <div class="filter" id="lecchips">
+        ${['all','2.1','2.3','2.4','2.5','3.1'].map(l => {
+          const n = l === 'all' ? BANK.length : BANK.filter(q => q.lec === l).length;
+          const nm = l === 'all' ? 'Все' : 'Лекция ' + l;
+          return `<button class="btn small ${bankLec === l ? 'on' : ''}" data-act="lec" data-lec="${l}">${nm} (${n})</button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="banklist" id="banklist"></div>
+
+    <div class="actions" style="margin-top:22px">
+      <button class="btn" data-act="restart">На главную</button>
+    </div>`;
+  updateBankList();
+  const inp = document.getElementById('qsearch');
+  if (inp) inp.addEventListener('input', e => { bankQuery = e.target.value; updateBankList(); });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function updateBankList() {
+  const box = document.getElementById('banklist');
+  if (!box) return;
+  const ql = bankQuery.trim().toLowerCase();
+  let list = BANK.filter(q => bankLec === 'all' || q.lec === bankLec);
+  if (ql) list = list.filter(q => (q.q + ' ' + q.opts.join(' ')).toLowerCase().indexOf(ql) !== -1);
+
+  if (!list.length) { box.innerHTML = '<div class="empty">Ничего не найдено.</div>'; return; }
+
+  box.innerHTML = list.map(q => `
+    <div class="bq">
+      <div class="top">
+        <span class="num" style="font-size:12.5px;font-weight:700;color:var(--muted)">${label(q)}</span>
+        ${chipFor(q)}
+      </div>
+      <p class="q">${esc(q.q)}</p>
+      <ol>
+        ${q.opts.map((o, oi) => q.correct.indexOf(oi) !== -1
+          ? `<li class="ok"><span class="m">✓</span><span>${esc(o)}</span></li>`
+          : `<li><span class="m">·</span><span>${esc(o)}</span></li>`).join('')}
+      </ol>
+      <p class="why">${esc(q.note)}</p>
+    </div>`).join('');
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', e => {
+  const opt = e.target.closest('[data-opt]');
+  if (opt) { choose(Number(opt.dataset.opt)); return; }
+
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+
+  if (act === 'start') begin(btn.dataset.mode, document.getElementById('shuf').checked);
+  if (act === 'peek') peek();
+  if (act === 'finish') {
+    if (S.armFinish && Date.now() - S.armFinish < 5000) { renderReport(); return; }
+    S.armFinish = Date.now();
+    renderQuiz();
+    setTimeout(() => {
+      if (S && S.armFinish && Date.now() - S.armFinish >= 5000) { S.armFinish = 0; renderQuiz(); }
+    }, 5100);
+  }
+  if (act === 'bank') renderBank();
+  if (act === 'lec') { bankLec = btn.dataset.lec; renderBank(); }
+  if (act === 'next') {
+    if (S.i === S.items.length - 1) renderReport();
+    else { S.i++; renderQuiz(); }
+  }
+  if (act === 'filter') { repFilter = btn.dataset.f; renderReport(); }
+  if (act === 'restart') { repFilter = 'all'; startScreen(); }
+  if (act === 'again') {
+    const retry = S.items.filter(it => {
+      const q = it.q;
+      if (S.hints[q.id]) return true;
+      return !eqSet(S.answers[q.id] || [], q.correct);
+    });
+    if (!retry.length) { begin(S.mode, true); return; }
+    S = { items: shuffle(retry), i: 0, answers: {}, hints: {}, mode: S.mode };
+    renderQuiz();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (!S) return;
+  if (e.key === 'Enter') {
+    const b = document.querySelector('[data-act="next"]');
+    if (b && !b.disabled) b.click();
+    return;
+  }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 9) {
+    const opts = document.querySelectorAll('[data-opt]');
+    if (opts[n - 1]) opts[n - 1].click();
+  }
+});
+
+startScreen();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
